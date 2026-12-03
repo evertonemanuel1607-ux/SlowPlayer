@@ -13,6 +13,5 @@ menu = default.Menu_Main(root)
 
 menu_music = default.Menu_Musics(root)
 
-
 def start_windows():
     root.mainloop()
