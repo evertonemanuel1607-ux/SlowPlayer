@@ -23,6 +23,7 @@ class Folder_select_Menu():
 
     def destroy_root(self):
         self.root.withdraw()
+        control_files.open_folder()
         menu.start_windows()
 
         
@@ -64,12 +65,15 @@ class Menu_Musics():
         self.frame_show_musics = ctk.CTkFrame(root,height=50, width=800)
         self.frame_show_musics.pack(pady=50)
 
-        all_musics = getmusics()
-        for a in all_musics:
-            self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"Nome: {a[1]} Artista: {a[2]}")
-            self.texto_musica.pack(pady=5)
-            self.button_start = ctk.CTkButton(self.frame_show_musics,text="Start")
-            self.button_start.pack(pady=5)
 
     def destroy_yourself(self):
         self.frame_show_musics.destroy()
+
+    def show_muscis(self):
+        all_musics = getmusics()
+        if all_musics:
+            for a in all_musics:
+                self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"Nome: {a[1]} Artista: {a[2]}")
+                self.texto_musica.pack(pady=5)
+                self.button_start = ctk.CTkButton(self.frame_show_musics,text="Start")
+                self.button_start.pack(pady=5)

@@ -1,4 +1,4 @@
-from models.model import cursor
+from models.model import cursor,conection
 
 def getmusics():
     command = cursor.execute("Select * from musics")
@@ -6,4 +6,7 @@ def getmusics():
     if musics:
         return musics
     
-
+def addmusics(name,auth,local):
+    cursor.execute("insert into musics(nome,artista,local) Values(?,?,?)",(name,auth,local))
+    conection.commit()
+    

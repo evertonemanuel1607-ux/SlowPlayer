@@ -7,7 +7,6 @@ cursor.execute("""
     create table if not exists musics (
         id integer primary key autoincrement,
         nome varchar(50) not null,
-        artista varchar(50) not null,
         local varchar(200) not null
 
         );
@@ -30,6 +29,6 @@ cursor.execute("""
 
 """)
 
-conection.execute("insert into musics(nome,artista,local) Values(?,?,?)",("Novo Som","Novo Som","confia"))
+
 
 
