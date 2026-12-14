@@ -89,6 +89,8 @@ class Menu_Musics():
 
 class Playlist_Menu():
     def __init__(self,root):
+        self.root = root
+        # esta classe vai criar um objeto???      
         self.frame = ctk.CTkFrame(root,height=50,width=1900)
         self.frame.pack(pady=6)
 
@@ -100,6 +102,7 @@ class Playlist_Menu():
         self.button_get = ctk.CTkButton(self.frame_entry,text="Send",command=self.new_playlist)
 
         self.show_play()
+        # Dentro da cada Playlist terá um botão para ver as músicas e dentro terá a opção de add música a playlists
 
     def show_play(self):
         playlists = control_bank.searchplays()
@@ -107,6 +110,9 @@ class Playlist_Menu():
             for p in playlists:
                 self.play = ctk.CTkLabel(self.frame,text=f"{p[1]}")
                 self.play.pack(pady=10)
+
+                self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda:self.open_frame(p[1]))
+                self.play_bnt.pack(pady=5)
 
     def frame_entry(self):
         self.frame.pack_forget()
@@ -130,8 +136,25 @@ class Playlist_Menu():
             self.frame_entry.forget()
             self.frame.pack(pady=50)
 
-        # Adição não ocorre de maneira esperada...
+    def open_frame(self,name):
+        self.menu = Musics_in_playlist(self.root,name)
+        self.frame.pack_forget()
 
+class Musics_in_playlist():
+    def __init__(self,root,playlist):
+        self.playlist = playlist 
+
+        self.frame = ctk.CTkFrame(root,width=1900, height=50)
+        self.frame.pack(pady=5)
+
+        self.text_play = ctk.CTkLabel(self.frame,text=f"{playlist}")
+        self.text_play.pack(pady=5)
+
+        self.button_add = ctk.CTkButton(self.frame,text="Add Music")
+        self.button_add.pack(pady=5)
+
+    def forget_yourself(self):
+        self.frame.forget()
 
 
 
@@ -140,4 +163,3 @@ class Playlist_Menu():
 
 
 # Como a playlist são definidas? O Banco de dados salvará o caminho de cada uma e vão ser criadas individuais no Pc da pessoa com um arquivo txt que retornará as músicas inseridas...
-        

@@ -7,14 +7,12 @@ root.title("SlowPlayer")
 
 
 menu_music = default.Menu_Musics(root)
-
 menu_play = default.Playlist_Menu(root)
+
+
 menu_play.forget_yourself()
 
 menu = default.Menu_Main(root,menu_music, menu_play)
-
-
-
 
 
 
