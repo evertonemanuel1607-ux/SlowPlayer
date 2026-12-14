@@ -1,12 +1,33 @@
 from models.model import cursor,conection
+from . import control_files
 
 def getmusics():
     command = cursor.execute("Select * from musics")
     musics = command.fetchall()
     if musics:
         return musics
+    else:
+        control_files.open_folder(control_files.read_path())
+
     
-def addmusics(name,auth,local):
-    cursor.execute("insert into musics(nome,artista,local) Values(?,?,?)",(name,auth,local))
+def addmusics(name,local):
+    cursor.execute("insert into musics(nome,local) Values(?,?)",(name,local))
     conection.commit()
+
+def addplaylist(name,local):
+    cursor.execute("insert into playlist(nome,local) Values(?,?)",(name,str(local)))
+    conection.commit()
+
+def searchplay(name):
+    cursor.execute("Select * from playlist where name = ?",(name,))
+    return cursor.fetchone()[1]
+
+def searchplays():
+    cursor.execute("Select * from playlist")
+    return cursor.fetchall()
+
+def searchmusic(name):
+    cursor.execute("Select * from music where name = ?",(name,))
+    return cursor.fetchone()
+
     

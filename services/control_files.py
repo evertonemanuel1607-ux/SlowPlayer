@@ -1,5 +1,5 @@
 from pathlib import Path
-from models import add_musics
+from . import control_bank
 
 def read_path():
     path_file = Path().absolute() / 'infos' / 'local.txt'
@@ -9,21 +9,42 @@ def create_path():
     path_folder = Path().absolute() / 'infos'
     path_folder.mkdir()
 
+    path_folder2 = path_folder / 'playlists'
+    path_folder2.mkdir()
+
     path_file = path_folder / 'local.txt'
     path_file.touch()
     return "Arquivo Criado!"
 
 def write_path(local):
     path_file = Path().absolute() / 'infos' / 'local.txt'
-    with open(path_file,'w') :
+    with open(path_file,'w',encoding="utf-8"):
         path_file.write_text(local)
 
 def exists_file():
     path_file = Path().absolute() / 'infos' / 'local.txt'
     return path_file.exists()
 
-def open_folder():
-    local:Path = Path(read_path())
+def open_folder(path):
+    local = Path(path)
     for itens in local.iterdir():
         if Path(itens).suffix == ".mp3":
-            add_musics(Path(itens).name,Path(itens)) # este "modulo" não está sendo chamada corretamente ocasionando em um erro severo..
+            print("Arquivos encontrados!")
+            control_bank.addmusics(Path(itens).name,str(Path(itens))) 
+
+def create_playlist(name):
+    path_file = Path().absolute() / 'infos' / 'playlists' / f'{name}.txt'
+    path_file.touch()
+
+    control_bank.addplaylist(name,path_file)
+
+def read_playlist(name):
+    playlist_local = control_bank.searchplay(name)
+    with open(playlist_local,"r",encoding='utf-8') as file:
+        for l in file.readlines():
+            return control_bank.searchmusic(l.strip())
+
+def write_playlist(name,name_music):
+    playlist_local = control_bank.searchplay(name)
+    with open(playlist_local,'a',encoding='utf-8') as file:
+        file.write(f"{name_music}")

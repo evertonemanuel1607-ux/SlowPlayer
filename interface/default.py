@@ -2,8 +2,8 @@ import customtkinter as ctk
 from tkinter import filedialog
 import tkinter as tk
 
-from services.control_bank import getmusics
-from services import control_files
+
+from services import control_files,control_bank
 from . import menu
 
 class Folder_select_Menu():
@@ -23,7 +23,7 @@ class Folder_select_Menu():
 
     def destroy_root(self):
         self.root.withdraw()
-        control_files.open_folder()
+        control_files.open_folder(control_files.read_path())
         menu.start_windows()
 
         
@@ -41,24 +41,31 @@ class Folder_select_Menu():
             control_files.write_path(get_entry)
             self.destroy_root()
 
-
         
 class Menu_Main():
-    def __init__(self,root):
+    def __init__(self,root,frame_m,frame_p):
+        self.playlist = frame_p 
+        self.music = frame_m
+        # Menu exibida em todas e responsável pela coordenação das janelas
         self.frame_menu = ctk.CTkFrame(root,height=50,width=1900)
         self.frame_menu.place(y=0,x=0)
 
-        self.button_musics = ctk.CTkButton(self.frame_menu,text="Musics")
+        self.button_musics = ctk.CTkButton(self.frame_menu,text="Musics",command=self.open_frame_music)
         self.button_musics.place(x=10)
 
-        self.button_play = ctk.CTkButton(self.frame_menu,text="Playlists")
+        self.button_play = ctk.CTkButton(self.frame_menu,text="Playlists",command=self.open_frame_play)
         self.button_play.place(x=180)
 
         self.button_config = ctk.CTkButton(self.frame_menu,text="Settings")
         self.button_config.place(x=350)
 
-    def destroy_yourself(self):
-        self.frame_menu.destroy()
+    def open_frame_play(self):
+        self.music.forget_yourself()
+        self.playlist.frame.pack(pady=50)
+
+    def open_frame_music(self):
+            self.playlist.forget_yourself()
+            self.music.frame_show_musics.pack(pady=50)
 
 class Menu_Musics():
     def __init__(self,root):
@@ -66,14 +73,40 @@ class Menu_Musics():
         self.frame_show_musics.pack(pady=50)
 
 
-    def destroy_yourself(self):
-        self.frame_show_musics.destroy()
+    def forget_yourself(self):
+        self.frame_show_musics.pack_forget()
+
 
     def show_muscis(self):
-        all_musics = getmusics()
+        all_musics = control_bank.getmusics()
         if all_musics:
             for a in all_musics:
-                self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"Nome: {a[1]} Artista: {a[2]}")
+                self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"{a[1]}")
                 self.texto_musica.pack(pady=5)
                 self.button_start = ctk.CTkButton(self.frame_show_musics,text="Start")
                 self.button_start.pack(pady=5)
+
+class Playlist_Menu():
+    def __init__(self,root):
+        self.frame = ctk.CTkFrame(root,height=50,width=1900)
+        self.frame.pack(pady=6)
+
+        self.button = ctk.CTkButton(self.frame,text="Create Playlist...")
+        self.button.pack(pady=5)
+
+    def show_play(self):
+        playlists = control_bank.searchplays()
+        if playlists:
+            for p in playlists:
+                self.play = ctk.CTkLabel(self.frame,name=f"{p}")
+        else:
+            self.nothing = ctk.CTkLabel(self.frame,name="Nothing...")
+
+    def forget_yourself(self):
+        self.frame.pack_forget()
+        
+
+
+
+# Como a playlist são definidas? O Banco de dados salvará o caminho de cada uma e vão ser criadas individuais no Pc da pessoa com um arquivo txt que retornará as músicas inseridas...
+        
