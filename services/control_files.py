@@ -37,6 +37,7 @@ def create_playlist(name):
     path_file.touch()
 
     control_bank.addplaylist(name,path_file)
+    return True
 
 def read_playlist(name):
     playlist_local = control_bank.searchplay(name)

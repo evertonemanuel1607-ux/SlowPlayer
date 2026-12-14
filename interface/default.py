@@ -62,6 +62,7 @@ class Menu_Main():
     def open_frame_play(self):
         self.music.forget_yourself()
         self.playlist.frame.pack(pady=50)
+        self.playlist.frame_entry.pack_forget()
 
     def open_frame_music(self):
             self.playlist.forget_yourself()
@@ -91,19 +92,49 @@ class Playlist_Menu():
         self.frame = ctk.CTkFrame(root,height=50,width=1900)
         self.frame.pack(pady=6)
 
-        self.button = ctk.CTkButton(self.frame,text="Create Playlist...")
+        self.button = ctk.CTkButton(self.frame,text="Create Playlist...",command=self.frame_entry)
         self.button.pack(pady=5)
+
+        self.frame_entry = ctk.CTkFrame(root,height=50,width=1900)
+        self.camp1 = ctk.CTkEntry(self.frame_entry,placeholder_text="Name...")
+        self.button_get = ctk.CTkButton(self.frame_entry,text="Send",command=self.new_playlist)
+
+        self.show_play()
 
     def show_play(self):
         playlists = control_bank.searchplays()
         if playlists:
             for p in playlists:
-                self.play = ctk.CTkLabel(self.frame,name=f"{p}")
-        else:
-            self.nothing = ctk.CTkLabel(self.frame,name="Nothing...")
+                self.play = ctk.CTkLabel(self.frame,text=f"{p[1]}")
+                self.play.pack(pady=10)
 
+    def frame_entry(self):
+        self.frame.pack_forget()
+
+        self.frame_entry.pack(pady=50)
+        self.camp1.pack(pady=5)
+        self.button_get.pack(pady=5)
+    
+    
     def forget_yourself(self):
         self.frame.pack_forget()
+        self.frame_entry.forget()
+
+    def new_playlist(self):
+        name = self.camp1.get()
+        result = control_files.create_playlist(name)
+        if result:
+            self.play = ctk.CTkLabel(self.frame,text=name)
+            self.play.pack(pady=5)
+
+            self.frame_entry.forget()
+            self.frame.pack(pady=50)
+
+        # Adição não ocorre de maneira esperada...
+
+
+
+
         
 
 

@@ -15,15 +15,15 @@ def addmusics(name,local):
     conection.commit()
 
 def addplaylist(name,local):
-    cursor.execute("insert into playlist(nome,local) Values(?,?)",(name,str(local)))
+    cursor.execute("insert into playlists(nome,local) Values(?,?)",(name,str(local)))
     conection.commit()
 
 def searchplay(name):
-    cursor.execute("Select * from playlist where name = ?",(name,))
+    cursor.execute("Select * from playlists where name = ?",(name,))
     return cursor.fetchone()[1]
 
 def searchplays():
-    cursor.execute("Select * from playlist")
+    cursor.execute("Select * from playlists")
     return cursor.fetchall()
 
 def searchmusic(name):
