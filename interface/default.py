@@ -150,14 +150,40 @@ class Musics_in_playlist():
         self.text_play = ctk.CTkLabel(self.frame,text=f"{playlist}")
         self.text_play.pack(pady=5)
 
-        self.button_add = ctk.CTkButton(self.frame,text="Add Music")
+        self.button_add = ctk.CTkButton(self.frame,text="Add Music",command=self.show_frame2)
         self.button_add.pack(pady=5)
+
+        self.frame2 = ctk.CTkFrame(root,height=50,width=1900)
+        self.selection = tk.Listbox(self.frame2)
+        self.button_send = ctk.CTkButton(self.frame2,text="Send",command=self.add_musics_play)
+
+        self.add_musics()
 
     def forget_yourself(self):
         self.frame.forget()
 
+    def add_musics(self):
+        musics_now = control_bank.getmusics()
+        for m in musics_now:
+            self.selection.insert(tk.END,m[1])
 
+    def show_frame2(self):
+        self.frame.pack_forget()
 
+        self.frame2.pack(pady=50)
+        self.selection.pack(pady=50)
+        self.button_send.pack(pady=50)
+
+    def add_musics_play(self):
+        selection = self.selection.get(self.selection.curselection())
+        if selection:    
+            control_files.write_playlist(self.playlist,selection)
+        elif selection and len(selection) > 1:
+            for s in selection:
+                control_files.write_playlist(self.playlist,s)
+        self.frame2.forget()
+        self.frame.pack(pady=50)
+        print("Tudo Certo!")
         
 
 

@@ -47,5 +47,8 @@ def read_playlist(name):
 
 def write_playlist(name,name_music):
     playlist_local = control_bank.searchplay(name)
-    with open(playlist_local,'a',encoding='utf-8') as file:
-        file.write(f"{name_music}")
+    with open(playlist_local,'a+',encoding='utf-8') as file:
+        file.write(name_music  + '\n')
+      
+
+
