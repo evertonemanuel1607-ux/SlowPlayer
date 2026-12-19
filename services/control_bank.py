@@ -1,5 +1,6 @@
 from models.model import cursor,conection
 from . import control_files
+import random
 
 def getmusics():
     command = cursor.execute("Select * from musics")
@@ -27,7 +28,15 @@ def searchplays():
     return cursor.fetchall()
 
 def searchmusic(name):
-    cursor.execute("Select * from music where nome = ?",(name,))
+    cursor.execute("Select * from musics where nome = ?",(name,))
     return cursor.fetchone()
 
-    
+def randommusic(old_music):
+    cursor.execute("Select COUNT(*) from musics")
+    limit = cursor.fetchone[0]
+    number = random.randint(1,limit)
+    while number == old_music[0]:
+        number = random.randint(1,limit)
+
+    cursor.execute("Select * from musics where id = ?",(number,))
+    return cursor.fetchone()[2]

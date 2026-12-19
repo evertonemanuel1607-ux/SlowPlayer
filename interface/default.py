@@ -2,9 +2,9 @@ import customtkinter as ctk
 from tkinter import filedialog
 import tkinter as tk
 
-
-from services import control_files,control_bank
+from services import control_files,control_bank,control_musics
 from . import menu
+
 
 class Folder_select_Menu():
     def __init__(self,root):
@@ -63,10 +63,16 @@ class Menu_Main():
         self.music.forget_yourself()
         self.playlist.frame.pack(pady=50)
         self.playlist.frame_entry.pack_forget()
+        self.playlist.forget_menu()
+        
 
     def open_frame_music(self):
             self.playlist.forget_yourself()
+            self.playlist.menu.forget_yourself()
             self.music.frame_show_musics.pack(pady=50)
+            self.playlist.forget_menu()
+            
+            
 
 class Menu_Musics():
     def __init__(self,root):
@@ -82,14 +88,20 @@ class Menu_Musics():
         all_musics = control_bank.getmusics()
         if all_musics:
             for a in all_musics:
+                print(a[2])
                 self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"{a[1]}")
                 self.texto_musica.pack(pady=5)
-                self.button_start = ctk.CTkButton(self.frame_show_musics,text="Start")
+
+                self.button_start = ctk.CTkButton(self.frame_show_musics,text=f"Start{a[0]}",command= lambda b = a :self.play_music_(b))
                 self.button_start.pack(pady=5)
 
+    def play_music_(self,local):
+        control_files.musics_not_in_play(local) 
+        
 class Playlist_Menu():
     def __init__(self,root):
         self.root = root
+        self.menu = None
         # esta classe vai criar um objeto???      
         self.frame = ctk.CTkFrame(root,height=50,width=1900)
         self.frame.pack(pady=6)
@@ -111,7 +123,7 @@ class Playlist_Menu():
                 self.play = ctk.CTkLabel(self.frame,text=f"{p[1]}")
                 self.play.pack(pady=10)
 
-                self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda:self.open_frame(p[1]))
+                self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda a = p[1]:self.open_frame(a))
                 self.play_bnt.pack(pady=5)
 
     def frame_entry(self):
@@ -140,9 +152,14 @@ class Playlist_Menu():
         self.menu = Musics_in_playlist(self.root,name)
         self.frame.pack_forget()
 
+    def forget_menu(self):
+        if self.menu:
+            self.menu.forget_yourself()
+
 class Musics_in_playlist():
     def __init__(self,root,playlist):
         self.playlist = playlist 
+        self.lista = control_files.read_playlist(self.playlist)
 
         self.frame = ctk.CTkFrame(root,width=1900, height=50)
         self.frame.pack(pady=5)
@@ -157,10 +174,11 @@ class Musics_in_playlist():
         self.selection = tk.Listbox(self.frame2)
         self.button_send = ctk.CTkButton(self.frame2,text="Send",command=self.add_musics_play)
 
-        self.add_musics()
+        self.musics_show()
 
     def forget_yourself(self):
         self.frame.forget()
+        
 
     def add_musics(self):
         musics_now = control_bank.getmusics()
@@ -168,6 +186,7 @@ class Musics_in_playlist():
             self.selection.insert(tk.END,m[1])
 
     def show_frame2(self):
+        self.add_musics()
         self.frame.pack_forget()
 
         self.frame2.pack(pady=50)
@@ -175,7 +194,7 @@ class Musics_in_playlist():
         self.button_send.pack(pady=50)
 
     def add_musics_play(self):
-        selection = self.selection.get(self.selection.curselection())
+        selection = self.selection.get(self.selection.curselection()) # selecao de apenas um
         if selection:    
             control_files.write_playlist(self.playlist,selection)
         elif selection and len(selection) > 1:
@@ -184,8 +203,16 @@ class Musics_in_playlist():
         self.frame2.forget()
         self.frame.pack(pady=50)
         print("Tudo Certo!")
+    def musics_show(self):
+        if self.lista:
+            for i in self.lista:
+                label_title = ctk.CTkLabel(self.frame,text=f"{i[1]}")
+                label_title.pack(pady=5)
+
+                bnt_play = ctk.CTkButton(self.frame,text="Play!",command= lambda:self.music_in_sequence(i))
+                bnt_play.pack(pady=5)
+
+    def music_in_sequence(self,item):
+        control_files.musics_not_in_play(item)
+      
         
-
-
-
-# Como a playlist são definidas? O Banco de dados salvará o caminho de cada uma e vão ser criadas individuais no Pc da pessoa com um arquivo txt que retornará as músicas inseridas...

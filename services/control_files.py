@@ -1,5 +1,6 @@
 from pathlib import Path
-from . import control_bank
+from . import control_bank, control_musics
+import time
 
 def read_path():
     path_file = Path().absolute() / 'infos' / 'local.txt'
@@ -40,15 +41,30 @@ def create_playlist(name):
     return True
 
 def read_playlist(name):
+    lista_music = []
     playlist_local = control_bank.searchplay(name)
     with open(playlist_local,"r",encoding='utf-8') as file:
         for l in file.readlines():
-            return control_bank.searchmusic(l.strip())
+            lista_music.append(control_bank.searchmusic(l.strip()))
+    return lista_music
 
 def write_playlist(name,name_music):
     playlist_local = control_bank.searchplay(name)
     with open(playlist_local,'a+',encoding='utf-8') as file:
         file.write(name_music  + '\n')
       
+def musics_not_in_play(item):
+    music = item[2]
+    control_musics.play_music(music)
+    musics_not_in_play(control_bank.randommusic())
 
+
+
+
+   
+# O primeiro item selecionado irá tocar... Em seguida começará uma geração de música aleatoria.
+
+
+    
+    
 
