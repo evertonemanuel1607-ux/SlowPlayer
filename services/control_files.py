@@ -52,18 +52,61 @@ def write_playlist(name,name_music):
     playlist_local = control_bank.searchplay(name)
     with open(playlist_local,'a+',encoding='utf-8') as file:
         file.write(name_music  + '\n')
-      
-def musics_not_in_play(item):
-    music = item[2]
-    control_musics.play_music(music)
-    musics_not_in_play(control_bank.randommusic())
 
 
+def getnames(tuplee):
+    list_names = []
+    for i in tuplee:
+        list_names.append(i[1])
+    return list_names
 
+def musics_in_order(play):
+    lista_musics = getnames(read_playlist(play))
+    music = control_bank.searchmusic(lista_musics[0])
+    control_musics.play_music(music[2])
+    num = 1
+    while True:
+        if control_musics.is_busy():
+            pass 
+        else:
+            control_musics.play_music(control_bank.searchmusic(lista_musics[num])[2]) 
+            num += 1
+        if num == len(lista_musics):
+                num = 0
+        time.sleep(7.0)
 
-   
-# O primeiro item selecionado irá tocar... Em seguida começará uma geração de música aleatoria.
+def musics_in_order_solo(play,name):
+    print(name)
+    lista_musics = getnames(read_playlist(play))
+    indice = lista_musics.index(name) 
+    music = control_bank.searchmusic(lista_musics[indice])
+    control_musics.play_music(music[2])
+    num = indice 
+    while True:
+        if control_musics.is_busy():
+            pass 
+        else:
+            control_musics.play_music(control_bank.searchmusic(lista_musics[num])[2]) 
+            num += 1
+        if num == len(lista_musics):
+                num = 0
+        time.sleep(7.0)
 
+def random_music(local):
+    musics_listened = []
+    music = control_musics.play_music(local)
+    musics_listened.append(music)
+    while True:
+        if control_musics.is_busy():
+            pass
+        else:
+            local = control_bank.randommusic(musics_listened)
+            musics_listened.append(local)
+            control_musics.play_music(local)
+        time.sleep(7.0)
+
+# https://www.geeksforgeeks.org/python/scrollable-frames-in-tkinter/   
+# Será que algum dia irá abrir meu código e perceber que eu realmente gosto de você Josuellen?
 
     
     

@@ -31,12 +31,17 @@ def searchmusic(name):
     cursor.execute("Select * from musics where nome = ?",(name,))
     return cursor.fetchone()
 
-def randommusic(old_music):
+def randommusic(list_now):
     cursor.execute("Select COUNT(*) from musics")
-    limit = cursor.fetchone[0]
-    number = random.randint(1,limit)
-    while number == old_music[0]:
+    limit = cursor.fetchone()[0]
+    next_music = list_now[0]
+    while next_music in list_now:
         number = random.randint(1,limit)
+        cursor.execute("Select * from musics where id = ?",(number,))
+        next_music = cursor.fetchone()[2]
 
-    cursor.execute("Select * from musics where id = ?",(number,))
-    return cursor.fetchone()[2]
+    return next_music
+
+def countmusic():
+    cursor.execute("Select COUNT(*) from musics")
+    return cursor.fetchone()[0]

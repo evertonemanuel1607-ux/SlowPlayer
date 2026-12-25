@@ -96,7 +96,8 @@ class Menu_Musics():
                 self.button_start.pack(pady=5)
 
     def play_music_(self,local):
-        control_files.musics_not_in_play(local) 
+       control_files.random_music(local[2])
+        
         
 class Playlist_Menu():
     def __init__(self,root):
@@ -170,6 +171,9 @@ class Musics_in_playlist():
         self.button_add = ctk.CTkButton(self.frame,text="Add Music",command=self.show_frame2)
         self.button_add.pack(pady=5)
 
+        self.button_play = ctk.CTkButton(self.frame,text="Play!",command=self.music_in_sequence)
+        self.button_play.pack(pady=5)
+
         self.frame2 = ctk.CTkFrame(root,height=50,width=1900)
         self.selection = tk.Listbox(self.frame2)
         self.button_send = ctk.CTkButton(self.frame2,text="Send",command=self.add_musics_play)
@@ -185,6 +189,10 @@ class Musics_in_playlist():
         for m in musics_now:
             self.selection.insert(tk.END,m[1])
 
+    def remove_musics(self):
+        for i in range(control_bank.countmusic()):
+            self.selection.delete(0,tk.END)
+
     def show_frame2(self):
         self.add_musics()
         self.frame.pack_forget()
@@ -197,22 +205,28 @@ class Musics_in_playlist():
         selection = self.selection.get(self.selection.curselection()) # selecao de apenas um
         if selection:    
             control_files.write_playlist(self.playlist,selection)
+            self.lista.append(selection)
         elif selection and len(selection) > 1:
             for s in selection:
                 control_files.write_playlist(self.playlist,s)
+        self.remove_musics()
         self.frame2.forget()
         self.frame.pack(pady=50)
         print("Tudo Certo!")
     def musics_show(self):
         if self.lista:
             for i in self.lista:
+                
                 label_title = ctk.CTkLabel(self.frame,text=f"{i[1]}")
                 label_title.pack(pady=5)
 
-                bnt_play = ctk.CTkButton(self.frame,text="Play!",command= lambda:self.music_in_sequence(i))
+                bnt_play = ctk.CTkButton(self.frame,text="Play!",command= lambda a = i[1] :self.music_in_sequence2(a)) # erro surgindo após a implementação e correção de aparição de música no txtbox
                 bnt_play.pack(pady=5)
 
-    def music_in_sequence(self,item):
-        control_files.musics_not_in_play(item)
+    def music_in_sequence(self):
+        control_files.musics_in_order(self.playlist)
+
+    def music_in_sequence2(self,name):
+        control_files.musics_in_order_solo(self.playlist,name)
       
         
