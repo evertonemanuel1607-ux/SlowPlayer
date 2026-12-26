@@ -1,5 +1,6 @@
 from pathlib import Path
 from . import control_bank, control_musics
+import threading
 import time
 
 def read_path():
@@ -111,8 +112,11 @@ def random_music(local):
             control_musics.play_music(local)
         time.sleep(7.0)
 
+def restart():
+    control_musics.init_music()
+
 # https://www.geeksforgeeks.org/python/scrollable-frames-in-tkinter/   
-# Será que algum dia irá abrir meu código e perceber que eu realmente gosto de você Josuellen?
+
 
     
     

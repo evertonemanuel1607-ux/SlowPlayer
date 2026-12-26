@@ -1,6 +1,7 @@
 import customtkinter as ctk 
 from tkinter import filedialog
 import tkinter as tk
+import threading
 
 from services import control_files,control_bank,control_musics
 from . import menu
@@ -88,6 +89,8 @@ class Menu_Musics():
         self.frame_show_musics = ctk.CTkFrame(root,height=50, width=800)
         self.frame_show_musics.pack(pady=50)
 
+        self.botao_next = ctk.CTkButton(self.frame_show_musics,text="Next!",command=self.next_music)
+        self.botao_next.pack(pady=5)
 
     def forget_yourself(self):
         self.frame_show_musics.pack_forget()
@@ -101,13 +104,16 @@ class Menu_Musics():
                 self.texto_musica = ctk.CTkLabel(self.frame_show_musics,text=f"{a[1]}")
                 self.texto_musica.pack(pady=5)
 
-                self.button_start = ctk.CTkButton(self.frame_show_musics,text=f"Start{a[0]}",command= lambda b = a :self.play_music_(b))
+                self.button_start = ctk.CTkButton(self.frame_show_musics,text=f"Start{a[0]}",command= lambda b = a : threading.Thread(target=self.play_music_,args=(b,)).start())
                 self.button_start.pack(pady=5)
 
     def play_music_(self,local):
        control_files.random_music(local[2])
-        
-        
+
+    def next_music(self):
+        control_files.restart()
+
+
 class Playlist_Menu():
     def __init__(self,root):
         self.root = root
@@ -183,7 +189,7 @@ class Musics_in_playlist():
         self.button_add = ctk.CTkButton(self.frame,text="Add Music",command=self.show_frame2)
         self.button_add.pack(pady=5)
 
-        self.button_play = ctk.CTkButton(self.frame,text="Play!",command=self.music_in_sequence)
+        self.button_play = ctk.CTkButton(self.frame,text="Play!",command=lambda: threading.Thread(target=self.music_in_sequence).start())
         self.button_play.pack(pady=5)
 
         self.frame2 = ctk.CTkFrame(root,height=50,width=1900)
@@ -232,7 +238,7 @@ class Musics_in_playlist():
                 label_title = ctk.CTkLabel(self.frame,text=f"{i[1]}")
                 label_title.pack(pady=5)
 
-                bnt_play = ctk.CTkButton(self.frame,text="Play!",command= lambda a = i[1] :self.music_in_sequence2(a)) # erro surgindo após a implementação e correção de aparição de música no txtbox
+                bnt_play = ctk.CTkButton(self.frame,text="Play!",command= lambda a = i[1] :threading.Thread(target=self.music_in_sequence2 ,args=(a,)).start()) 
                 bnt_play.pack(pady=5)
 
     def music_in_sequence(self):

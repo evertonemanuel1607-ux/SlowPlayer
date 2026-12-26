@@ -21,3 +21,4 @@ menu = default.Menu_Main(root,menu_music, menu_play,menu_settings)
 def start_windows():
     menu_music.show_muscis()
     root.mainloop()
+    
