@@ -33,6 +33,12 @@ def open_folder(path):
             print("Arquivos encontrados!")
             control_bank.addmusics(Path(itens).name,str(Path(itens))) 
 
+def new_file(new_path):
+    path_file = Path().absolute() / 'infos' / 'local.txt'
+    path_file.unlink()
+  
+    write_path(new_path)
+
 def create_playlist(name):
     path_file = Path().absolute() / 'infos' / 'playlists' / f'{name}.txt'
     path_file.touch()

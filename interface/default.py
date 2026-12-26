@@ -43,9 +43,10 @@ class Folder_select_Menu():
 
         
 class Menu_Main():
-    def __init__(self,root,frame_m,frame_p):
+    def __init__(self,root,frame_m,frame_p,frame_s):
         self.playlist = frame_p 
         self.music = frame_m
+        self.settings = frame_s
         # Menu exibida em todas e responsável pela coordenação das janelas
         self.frame_menu = ctk.CTkFrame(root,height=50,width=1900)
         self.frame_menu.place(y=0,x=0)
@@ -56,11 +57,12 @@ class Menu_Main():
         self.button_play = ctk.CTkButton(self.frame_menu,text="Playlists",command=self.open_frame_play)
         self.button_play.place(x=180)
 
-        self.button_config = ctk.CTkButton(self.frame_menu,text="Settings")
+        self.button_config = ctk.CTkButton(self.frame_menu,text="Settings",command=self.open_frame_settings)
         self.button_config.place(x=350)
 
     def open_frame_play(self):
         self.music.forget_yourself()
+        self.settings.forget_yourself()
         self.playlist.frame.pack(pady=50)
         self.playlist.frame_entry.pack_forget()
         self.playlist.forget_menu()
@@ -68,9 +70,16 @@ class Menu_Main():
 
     def open_frame_music(self):
             self.playlist.forget_yourself()
-            self.playlist.menu.forget_yourself()
+            self.settings.forget_yourself()
             self.music.frame_show_musics.pack(pady=50)
             self.playlist.forget_menu()
+
+    def open_frame_settings(self):
+        self.music.forget_yourself()
+        self.playlist.forget_yourself()
+       
+
+        self.settings.frame.pack(pady=5)
             
             
 
@@ -145,6 +154,9 @@ class Playlist_Menu():
         if result:
             self.play = ctk.CTkLabel(self.frame,text=name)
             self.play.pack(pady=5)
+
+            self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda a = name:self.open_frame(a))
+            self.play_bnt.pack(pady=5)
 
             self.frame_entry.forget()
             self.frame.pack(pady=50)
@@ -229,4 +241,34 @@ class Musics_in_playlist():
     def music_in_sequence2(self,name):
         control_files.musics_in_order_solo(self.playlist,name)
       
+class Setings_Menu():
+    def __init__(self,root):
+        self.frame = ctk.CTkFrame(root,width=1200,height=1200)
+        self.frame.pack(pady=50)
+
+        self.entry1 = ctk.CTkEntry(self.frame,placeholder_text="Change folder...")
+        self.entry1.pack(pady=50)
+
+        self.button1 = ctk.CTkButton(self.frame,text="Upload",command=self.send_entry)
+        self.button1.pack(pady=5)
+
+        self.button2 = ctk.CTkButton(self.frame,text="Send!",command=self.send_newfolder)
+        self.button2.pack(pady=5)
+
+        self.label_secret = ctk.CTkLabel(self.frame,text="Por favor reiniciar o programa após mudança da pasta padrão!")
+
+    def forget_yourself(self):
+        self.frame.pack_forget()
+
+    def send_entry(self):
+        folder = filedialog.askdirectory(title="New Folder...")
+        if folder:
+            self.entry1.delete(0,tk.END)
+            self.entry1.insert(0,folder)
+    def send_newfolder(self):
+        new_path = self.entry1.get()
+        control_files.new_file(new_path)
+        self.entry1.delete(0,tk.END)
+        self.label_secret.pack(pady=5)
+        
         
