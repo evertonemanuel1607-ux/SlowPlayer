@@ -1,6 +1,7 @@
 import sqlite3 
 
-conection = sqlite3.connect("musics.db",check_same_thread=False)
+
+conection = sqlite3.connect("Slowplayer.db",check_same_thread=False)
 cursor = conection.cursor()
 
 cursor.execute("""

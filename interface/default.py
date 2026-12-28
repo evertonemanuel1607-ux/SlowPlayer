@@ -2,6 +2,7 @@ import customtkinter as ctk
 from tkinter import filedialog
 import tkinter as tk
 import threading
+import time
 
 from services import control_files,control_bank,control_musics
 from . import menu
@@ -21,6 +22,9 @@ class Folder_select_Menu():
 
         self.botao2 = ctk.CTkButton(self.frame_main,text="Send",command=self.send_folder)
         self.botao2.pack(pady=5)
+
+        self.texto_beta = ctk.CTkLabel(root,text="Bom dia, Caro testador! A primeira versão do Slowplayer encontra-se em uma versão primitiva do deseing\nMas isso não implica diretamente na lógica! Além dos milhares de erros que encontrei! Encontrem os seus próprios!")
+        self.texto_beta.pack(pady=5)
 
     def destroy_root(self):
         self.root.withdraw()
@@ -61,6 +65,8 @@ class Menu_Main():
         self.button_config = ctk.CTkButton(self.frame_menu,text="Settings",command=self.open_frame_settings)
         self.button_config.place(x=350)
 
+        
+
     def open_frame_play(self):
         self.music.forget_yourself()
         self.settings.forget_yourself()
@@ -81,17 +87,19 @@ class Menu_Main():
        
 
         self.settings.frame.pack(pady=5)
-            
+
+   
+
             
 
 class Menu_Musics():
     def __init__(self,root):
+        self.menu:Control_Music_Menu = Control_Music_Menu(root)
+
         self.frame_show_musics = ctk.CTkFrame(root,height=50, width=800)
         self.frame_show_musics.pack(pady=50)
 
-        self.botao_next = ctk.CTkButton(self.frame_show_musics,text="Next!",command=self.next_music)
-        self.botao_next.pack(pady=5)
-
+       
     def forget_yourself(self):
         self.frame_show_musics.pack_forget()
 
@@ -109,9 +117,10 @@ class Menu_Musics():
 
     def play_music_(self,local):
        control_files.random_music(local[2])
+       
+      
 
-    def next_music(self):
-        control_files.restart()
+ 
 
 
 class Playlist_Menu():
@@ -142,6 +151,9 @@ class Playlist_Menu():
                 self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda a = p[1]:self.open_frame(a))
                 self.play_bnt.pack(pady=5)
 
+                self.play_bnt2 = ctk.CTkButton(self.frame,text='Remove',command= lambda a = p[1]: self.destroy_playlist(a))
+                self.play_bnt2.pack(pady=5)
+
     def frame_entry(self):
         self.frame.pack_forget()
 
@@ -149,7 +161,12 @@ class Playlist_Menu():
         self.camp1.pack(pady=5)
         self.button_get.pack(pady=5)
     
-    
+    def destroy_playlist(self,name):
+        control_files.destroy_playlist(name)
+        self.play_bnt2.pack_forget()
+        self.play_bnt.pack_forget()
+        self.play.pack_forget()
+
     def forget_yourself(self):
         self.frame.pack_forget()
         self.frame_entry.forget()
@@ -163,6 +180,9 @@ class Playlist_Menu():
 
             self.play_bnt = ctk.CTkButton(self.frame,text='View',command= lambda a = name:self.open_frame(a))
             self.play_bnt.pack(pady=5)
+
+            self.play_bnt2 = ctk.CTkButton(self.frame,text='Remove',command= lambda a = name: self.destroy_playlist(a))
+            self.play_bnt2.pack(pady=5)
 
             self.frame_entry.forget()
             self.frame.pack(pady=50)
@@ -276,5 +296,56 @@ class Setings_Menu():
         control_files.new_file(new_path)
         self.entry1.delete(0,tk.END)
         self.label_secret.pack(pady=5)
+
+
+class Control_Music_Menu():
+    def __init__(self,root):
+        self.first = False 
+
+        self.frame_music_now = ctk.CTkFrame(root,height=50,width=500)
+        self.frame_music_now.place(x=0,y=885)
+
+        self.label_name_music = ctk.CTkLabel(self.frame_music_now,text="")
+        self.label_name_music.pack(pady=5)
         
+
+        self.botao_next = ctk.CTkButton(self.frame_music_now,text="Next!",command=self.next_music)
+        self.botao_next.pack(pady=5)       
+
+        self.botao_pause = ctk.CTkButton(self.frame_music_now,text="Pause!",command=self.real_pause)
+        self.botao_pause.pack(pady=5)
+        
+        threading.Thread(target=self.i_alive).start()
+        
+
+    def forget_yourself(self):
+        self.frame_music_now.place_forget()
+
+    def next_music(self):
+        control_files.restart()
+
+    def real_pause(self):
+        control_musics.pause = False
+        
+    def i_alive(self):
+        while True:
+            if control_musics.music_now != '' and control_musics.is_busy:
+                music_name_mow = control_bank.searchmusic_path(control_musics.music_now)
+                self.label_name_music.configure(text=music_name_mow)
+                if not self.first:
+                    self.open_animation()
+                    self.first = True
+            
+            time.sleep(7)
+
+    def open_animation(self):
+        y_ = 885
+        for i in range(40):
+            y_ -= 5
+            self.frame_music_now.place(y= y_)
+            time.sleep(0.02)
+            
+                
+
+    
         

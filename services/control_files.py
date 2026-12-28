@@ -1,15 +1,17 @@
 from pathlib import Path
 from . import control_bank, control_musics
+from models import model
 import threading
 import time
 
 def read_path():
-    path_file = Path().absolute() / 'infos' / 'local.txt'
+    path_file = Path().home() / '.Slowplayer' / 'local.txt'
     return path_file.read_text()
 
 def create_path():
-    path_folder = Path().absolute() / 'infos'
+    path_folder = Path().home() / '.Slowplayer'
     path_folder.mkdir()
+
 
     path_folder2 = path_folder / 'playlists'
     path_folder2.mkdir()
@@ -19,12 +21,12 @@ def create_path():
     return "Arquivo Criado!"
 
 def write_path(local):
-    path_file = Path().absolute() / 'infos' / 'local.txt'
+    path_file = Path().home() / '.Slowplayer' / 'local.txt'
     with open(path_file,'w',encoding="utf-8"):
         path_file.write_text(local)
 
 def exists_file():
-    path_file = Path().absolute() / 'infos' / 'local.txt'
+    path_file = Path().home() / '.Slowplayer' / 'local.txt'
     return path_file.exists()
 
 def open_folder(path):
@@ -35,13 +37,13 @@ def open_folder(path):
             control_bank.addmusics(Path(itens).name,str(Path(itens))) 
 
 def new_file(new_path):
-    path_file = Path().absolute() / 'infos' / 'local.txt'
+    path_file = Path().home() / '.Slowplayer' / 'local.txt'
     path_file.unlink()
   
     write_path(new_path)
 
 def create_playlist(name):
-    path_file = Path().absolute() / 'infos' / 'playlists' / f'{name}.txt'
+    path_file = Path().home() / '.Slowplayer' / 'playlists' / f'{name}.txt'
     path_file.touch()
 
     control_bank.addplaylist(name,path_file)
@@ -112,8 +114,18 @@ def random_music(local):
             control_musics.play_music(local)
         time.sleep(7.0)
 
+
+def destroy_playlist(name):
+    path_play = Path(control_bank.searchplay(name))
+    control_bank.destroy_playlistbank(name)
+
+    path_play.unlink()
+    
+
 def restart():
     control_musics.init_music()
+
+
 
 # https://www.geeksforgeeks.org/python/scrollable-frames-in-tkinter/   
 
